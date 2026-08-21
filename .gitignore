@@ -1,0 +1,124 @@
+# =========================
+# Python
+# =========================
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+# =========================
+# Virtual Environments
+# =========================
+
+.venv/
+venv/
+env/
+ENV/
+.env/
+.python-version
+
+# Environment / Secrets
+.env
+.env.*
+!.env.example
+
+# =========================
+# Pytest
+# =========================
+
+.pytest_cache/
+.tox/
+.nox/
+
+# =========================
+# Coverage
+# =========================
+
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+coverage.html
+.pytest_cache/
+
+# =========================
+# Packaging / Build
+# =========================
+
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+pip-wheel-metadata/
+
+# =========================
+# Type Checking
+# =========================
+
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+
+# =========================
+# Ruff / Linters
+# =========================
+
+.ruff_cache/
+
+# =========================
+# Jupyter
+# =========================
+
+.ipynb_checkpoints/
+
+# =========================
+# IDEs
+# =========================
+
+.vscode/
+.idea/
+*.iml
+
+# =========================
+# OS
+# =========================
+
+.DS_Store
+Thumbs.db
+
+# =========================
+# Logs / Temporary Files
+# =========================
+
+*.log
+*.tmp
+*.temp
+
+# =========================
+# Local Databases
+# =========================
+
+*.db
+*.sqlite
+*.sqlite3
+
+# =========================
+# Generated Files / Folders
+# =========================
+
+/data
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.m4a
+
+# =========================
+# Secrets / Keys
+# =========================
+
+*.pem
+*.key
+*.crt

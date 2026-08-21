@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TTS Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ==========================================================================
+           THEME DEFINITIONS & DESIGN TOKENS
+           ========================================================================== */
+        :root {
+            /* Default: Brutalist Light */
+            --font-display: 'Fira Code', monospace;
+            --font-body: 'Fira Code', monospace;
+            --bg-page: #f5f4ed;
+            --bg-surface: #ffffff;
+            --bg-surface-subtle: #eeece2;
+            --bg-card: #ffffff;
+            --text-primary: #0a0a0a;
+            --text-secondary: #4a4a4a;
+            --text-muted: #737373;
+            --border: #0a0a0a;
+            --border-width: 3px;
+            --radius: 0px;
+            --shadow-hard: 5px 5px 0px #0a0a0a;
+            --shadow-hard-sm: 3px 3px 0px #0a0a0a;
+            --accent: #f2d205;
+            --accent-text: #0a0a0a;
+            --accent-active: #ff5500;
+            --color-success: #00d26a;
+            --color-error: #ff3344;
+            --color-warning: #ffaa00;
+            --color-info: #0088ff;
+            --waveform-bar: #0a0a0a;
+            --active-indicator: #0a0a0a;
+        }
+
+        [data-theme="dark"] {
+            --font-display: 'Fira Code', monospace;
+            --font-body: 'Fira Code', monospace;
+            --bg-page: #0c0d10;
+            --bg-surface: #14161d;
+            --bg-surface-subtle: #1c1f2a;
+            --bg-card: #14161d;
+            --text-primary: #f0f2f8;
+            --text-secondary: #a2a8bc;
+            --text-muted: #656b82;
+            --border: #2e3347;
+            --border-width: 2px;
+            --radius: 0px;
+            --shadow-hard: 6px 6px 0px #00ff88;
+            --shadow-hard-sm: 3px 3px 0px #00ff88;
+            --accent: #00ff88;
+            --accent-text: #05140b;
+            --accent-active: #00dd77;
+            --color-success: #00ff88;
+            --color-error: #ff4757;
+            --color-warning: #ffa502;
+            --color-info: #3742fa;
+            --waveform-bar: #00ff88;
+            --active-indicator: #00ff88;
+        }
+
+        [data-theme="terminal"] {
+            --font-display: 'Fira Code', monospace;
+            --font-body: 'Fira Code', monospace;
+            --bg-page: #040804;
+            --bg-surface: #071007;
+            --bg-surface-subtle: #0d1a0d;
+            --bg-card: #071007;
+            --text-primary: #00ff41;
+            --text-secondary: #00bb30;
+            --text-muted: #007720;
+            --border: #00ff41;
+            --border-width: 1px;
+            --radius: 0px;
+            --shadow-hard: none;
+            --shadow-hard-sm: none;
+            --accent: #00ff41;
+            --accent-text: #040804;
+            --accent-active: #55ff77;
+            --color-success: #00ff41;
+            --color-error: #ff3b30;
+            --color-warning: #ffd60a;
+            --color-info: #00ff41;
+            --waveform-bar: #00ff41;
+            --active-indicator: #00ff41;
+        }
+
+        [data-theme="minimal"] {
+            --font-display: 'Inter', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --bg-page: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-surface-subtle: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --border: #e2e8f0;
+            --border-width: 1px;
+            --radius: 12px;
+            --shadow-hard: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+            --shadow-hard-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --accent: #4f46e5;
+            --accent-text: #ffffff;
+            --accent-active: #4338ca;
+            --color-success: #10b981;
+            --color-error: #ef4444;
+            --color-warning: #f59e0b;
+            --color-info: #3b82f6;
+            --waveform-bar: #4f46e5;
+            --active-indicator: #4f46e5;
+        }
+
+        /* ==========================================================================
+           GLOBAL BASE STYLES
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            line-height: 1.5;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        /* Terminal CRT Scanline effect */
+        [data-theme="terminal"] body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.04), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.04));
+            z-index: 9999;
+            background-size: 100% 3px, 6px 100%;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-surface);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+        }
+
+        /* ==========================================================================
+           TOP NAVIGATION / MASTHEAD
+           ========================================================================== */
+        .masthead {
+            background: var(--bg-surface);
+            border-bottom: var(--border-width) solid var(--border);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .masthead-inner {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .brand-block {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .brand-badge {
+            background: var(--accent);
+            color: var(--accent-text);
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.2rem 0.5rem;
+            border-radius: var(--radius);
+            border: var(--border-width) solid var(--border);
+            letter-spacing: 1px;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--color-success);
+            box-shadow: 0 0 8px var(--color-success);
+            animation: pulse-dot 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.6; }
+        }
+
+        /* Top Actions / Theme Switcher */
+        .masthead-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .theme-selector-group {
+            display: flex;
+            align-items: center;
+            background: var(--bg-surface-subtle);
+            border: var(--border-width) solid var(--border);
+            border-radius: var(--radius);
+            padding: 2px;
+            gap: 2px;
+        }
+
+        .theme-btn {
+            background: transparent;
+            border: none;
+            padding: 0.45rem 0.65rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: calc(var(--radius) - 2px);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            font-family: var(--font-body);
+            transition: all 0.15s ease;
+        }
+
+        .theme-btn svg {
+            width: 16px;
+            height: 16px;
+            stroke-width: 2;
+        }
+
+        .theme-btn:hover {
+            color: var(--text-primary);
+            background: rgba(128, 128, 128, 0.15);
+        }
+
+        .theme-btn.active {
+            background: var(--accent);
+            color: var(--accent-text);
+            border: var(--border-width) solid var(--border);
+            box-shadow: var(--shadow-hard-sm);
+        }
+
+        .btn-icon-link {
+            background: var(--bg-surface);
+            border: var(--border-width) solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text-primary);
+            padding: 0.45rem 0.8rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: var(--shadow-hard-sm);
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+
+        .btn-icon-link:active {
+            transform: translate(2px, 2px);
+            box-shadow: none;
+        }
+
+        /* ==========================================================================
+           MAIN STUDIO WORKBENCH GRID
+           ========================================================================== */
+        .studio-layout {
+            max-width: 1600px;
+            margin: 2rem auto;
+            padding: 0 2rem 4rem 2rem;
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (max-width: 1100px) {
+            .studio-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Studio Cards */
+        .studio-card {
+            background: var(--bg-card);
+            border: var(--border-width) solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-hard);
+            padding: 1.5rem;
+            margin-bottom: 1.75rem;
+            position: relative;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: var(--border-width) solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-title svg {
+            width: 18px;
+            height: 18px;
+            color: var(--accent);
+        }
+
+        .badge-counter {
+            font-size: 0.7rem;
+            background: var(--bg-surface-subtle);
+            border: var(--border-width) solid var(--border);
+            padding: 0.2rem 0.5rem;
+            border-radius: var(--radius);
+            font-weight: 700;
+        }
+
+        /* ==========================================================================
+           SCRIPT & WORKSPACE CONTROLS
+           ========================================================================== */
+        .preset-chips-row {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .preset-chip {
+            background: var(--bg-surface-subtle);
+            border: var(--border-width) solid var(--border);
+            color: var(--text-secondary);
+            padding: 0.3rem 0.6rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.1s ease;
+        }
+
+        .preset-chip:hover {
+            background: var(--accent);
+            color: var(--accent-text);
+            border-color: var(--border);
+        }
+
+        .textarea-wrapper {
+            position: relative;
+            margin-bottom: 0.75rem;
+        }
+
+        .script-textarea {
+            width: 100%;
+            height: 180px;
+            background: var(--bg-surface);
+            border: var(--border-width) solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem;
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .script-textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .text-stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Modulation Deck */
+        .controls-deck {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 600px) {
+            .controls-deck {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .control-block {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .control-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .custom-select {
+            width: 100%;
+            background: var(--bg-surface);
+            border: var(--border-width) solid var(--border);
+            border-radius: var(--radius);
+            padding: 0.75rem 1rem;
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1.1rem;
+        }
+
+        .speed-slider-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .range-slider {
+            width: 100%;
+            height: 8px;
+            border-radius: var(--radius);
+            background: var(--bg-surface-subtle);
+            border: var(--border-width) solid var(--border);
+            outline: none;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .range-slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: var(--radius);
+            background: var(--accent);
+            border: var(--border-width) solid var(--border);
+            cursor: pointer;
+            box-shadow: var(--shadow-hard-sm);
+        }
+
+        .speed-multipliers {
+            display: flex;
+            gap: 0.25rem;
+            justify-content: space-between;
+        }
+
+        .multiplier-btn {
+            flex: 1;
+            background: var(--bg-surface-subtle);
+            border: var(--border-width) solid var(--border);
+            border-radius: var(--radius);
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.2rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .multiplier-btn.active {
+            background: var(--accent);
+            color: var(--accent-text);
+        }
+
+        /* Action Buttons */
+        .btn-synthesize {
+            width: 100%;
+            padding: 0.75rem 1.25rem;
+            background: var(--accent);
+            color: var(--accent-text);
+            border: var(--border-width) solid var(--border);
+            border-radius: var(--radius);
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            box-shadow: var(--shadow-hard-sm);
+            transition: all 0.1s ease;
+        }
+
+        .btn-synthesize:hover {
+            filter: brightness(1.05);
+        }
+
+        .btn-synthesize:active {
+            transform: translate(3px, 3px);
+            box-shadow: none;
+        }
+
+        .btn-synthesize:disabled {
+            background: var(--bg-surface-subtle);
+            color: var(--text-muted);
+            border-color: var(--border);
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* ==========================================================================
+           TELEMETRY, LIVE PROGRESS & AUDIO HUD
+           ========================================================================== */
+        .telemetry-hud {
+            display: none;
+            background: var(--bg-surface-subtle);
+            border: var(--border-width) solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            margin-top: 1.5rem;
+        }
+
+        .hud-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .hud-status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            text-transform: uppercase;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 14px;
+            background: var(--bg-surface);
+            border: var(--border-width) solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 0.75rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent);
+            transition: width 0.15s ease-out;
+        }
+
+        /* Live Waveform visualizer */
+        .waveform-hud {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 30px;
+            padding: 4px 0;
+        }
+
+        .waveform-bar {
+            flex: 1;
+            max-width: 6px;
+            height: 20%;
+            background: var(--waveform-bar);
+            border-radius: var(--radius);
+            animation: sound-bars 1s ease-in-out infinite alternate;
+        }
+
+        .waveform-bar:nth-child(2n) { animation-delay: 0.2s; }
+        .waveform-bar:nth-child(3n) { animation-delay: 0.4s; }
+        .waveform-bar:nth-child(4n) { animation-delay: 0.1s; }
+        .waveform-bar:nth-child(5n) { animation-delay: 0.3s; }
+
+        @keyframes sound-bars {
+            0% { height: 15%; }
+            100% { height: 100%; }
+        }
+
+        /* Master Audio Player Section */
+        .master-audio-box {
+            display: none;
+            margin-top: 1.5rem;
+            background: var(--bg-surface);
+            border: var(--border-width) solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            box-shadow: var(--shadow-hard-sm);
+        }
+
+        .audio-player-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        audio {
+            width: 100%;
+            height: 48px;
+            border-radius: var(--radius);
+            outline: none;
+        }
+
+        .audio-action-row {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn-action-download {
+            flex: 1;
+            padding: 0.6rem 1rem;
+            background: var(--bg-surface-subtle);
+            border: var(--border-width) solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: var(--shadow-hard-sm);
+        }
+
+        .btn-action-download:active {
+            transform: translate(2px, 2px);
+            box-shadow: none;
+        }
+
+        /* Inspector Tabs */
+        .inspector-box {
+            border-top: var(--border-width) solid var(--border);
+            padding-top: 1rem;
+            margin-top: 1rem;
+        }
+
+        .inspector-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: var(--border-width) solid var(--border);
+            border-radius: var(--radius);
+            padding: 0.35rem 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-family: var(--font-body);
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: var(--accent-text);
+        }
+
+        .timeline-viewer {
+            max-height: 180px;
+            overflow-y: auto;
+            background: var(--bg-surface-subtle);
+            border: var(--border-width) solid var(--border);
+            border-radius: var(--radius);
+            padding: 0.75rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .phoneme-token {
+            background: var(--bg-surface);
+            border: var(--border-width) solid var(--border);
+            border-radius: var(--radius);
+            padding: 0.2rem 0.4rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .phoneme-token .symbol {
+            color: var(--text-primary);
+            font-weight: 800;
+        }
+
+        .phoneme-token .time {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        .raw-json-viewer {
+            display: none;
+            max-height: 180px;
+            overflow-y: auto;
+            background: var(--bg-surface-subtle);
+            border: var(--border-width) solid var(--border);
+            border-radius: var(--radius);
+            padding: 0.75rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            color: var(--text-primary);
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        /* ==========================================================================
+           RIGHT COLUMN: PRODUCTION JOBS QUEUE
+           ========================================================================== */
+        .queue-header-tools {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .filter-pills {
+            display: flex;
+            gap: 0.25rem;
+            background: var(--bg-surface-subtle);
+            border: var(--border-width) solid var(--border);
+            border-radius: var(--radius);
+            padding: 2px;
+        }
+
+        .filter-btn {
+            background: transparent;
+            border: none;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            font-family: var(--font-body);
+            color: var(--text-secondary);
+            border-radius: var(--radius);
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            background: var(--accent);
+            color: var(--accent-text);
+        }
+
+        .btn-refresh-queue {
+            background: var(--bg-surface);
+            border: var(--border-width) solid var(--border);
+            border-radius: var(--radius);
+            padding: 0.4rem 0.6rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            color: var(--text-primary);
+            box-shadow: var(--shadow-hard-sm);
+        }
+
+        .btn-refresh-queue:active {
+            transform: translate(2px, 2px);
+            box-shadow: none;
+        }
+
+        .jobs-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: 800px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .job-item-card {
+            background: var(--bg-surface);
+            border: var(--border-width) solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.1rem;
+            box-shadow: var(--shadow-hard-sm);
+            transition: transform 0.1s ease;
+        }
+
+        .job-item-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .job-item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.6rem;
+        }
+
+        .job-status-tag {
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 0.15rem 0.45rem;
+            border-radius: var(--radius);
+            border: var(--border-width) solid var(--border);
+            letter-spacing: 0.5px;
+        }
+
+        .status-tag-completed {
+            background: var(--color-success);
+            color: #000000;
+        }
+
+        .status-tag-processing {
+            background: var(--accent);
+            color: var(--accent-text);
+            animation: pulse-dot 1.5s infinite alternate;
+        }
+
+        .status-tag-pending {
+            background: var(--color-warning);
+            color: #000000;
+        }
+
+        .status-tag-failed {
+            background: var(--color-error);
+            color: #ffffff;
+        }
+
+        .job-time {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .job-excerpt {
+            font-size: 0.85rem;
+            line-height: 1.45;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            font-weight: 500;
+        }
+
+        .job-meta-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .job-card-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-card-action {
+            flex: 1;
+            padding: 0.45rem 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            font-family: var(--font-body);
+            border: var(--border-width) solid var(--border);
+            border-radius: var(--radius);
+            background: var(--bg-surface-subtle);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            box-shadow: var(--shadow-hard-sm);
+        }
+
+        .btn-card-action:active {
+            transform: translate(2px, 2px);
+            box-shadow: none;
+        }
+
+        .btn-card-action.play-btn {
+            background: var(--accent);
+            color: var(--accent-text);
+        }
+
+        .btn-card-action.danger-btn {
+            color: var(--color-error);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: 2px dashed var(--border);
+            border-radius: var(--radius);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ==========================================================================
+         TOP MASTHEAD BAR
+         ========================================================================== -->
+    <header class="masthead">
+        <div class="masthead-inner">
+            <div class="brand-block">
+                <a href="#" class="brand-logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                    </svg>
+                    <span>Console // Kokoro-TTS</span>
+                </a>
+                <span class="brand-badge">82M PARAMS</span>
+                <div class="status-pill">
+                    <div class="status-dot"></div>
+                    <span>Cluster Live</span>
+                </div>
+            </div>
+
+            <div class="masthead-controls">
+                <!-- Theme Switcher (Light / Dark / Terminal / Minimal) -->
+                <div class="theme-selector-group" id="themeSelector">
+                    <!-- Sun Icon (Light) -->
+                    <button class="theme-btn" data-theme-val="light" title="Brutalist Light">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                        <span>Light</span>
+                    </button>
+
+                    <!-- Moon Icon (Dark) -->
+                    <button class="theme-btn active" data-theme-val="dark" title="Brutalist Dark">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                        <span>Dark</span>
+                    </button>
+
+                    <!-- Terminal Icon (Terminal Mode) -->
+                    <button class="theme-btn" data-theme-val="terminal" title="Linux Terminal CRT">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="4 17 10 11 4 5"></polyline>
+                            <line x1="12" y1="19" x2="20" y2="19"></line>
+                        </svg>
+                        <span>Terminal</span>
+                    </button>
+
+                    <!-- Minimal Icon (Minimal UI) -->
+                    <button class="theme-btn" data-theme-val="minimal" title="Clean Minimal UI">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                            <polyline points="2 17 12 22 22 17"></polyline>
+                            <polyline points="2 12 12 17 22 12"></polyline>
+                        </svg>
+                        <span>Minimal</span>
+                    </button>
+                </div>
+
+                <a href="/docs" target="_blank" class="btn-icon-link" title="Open API Documentation">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    <span>API</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==========================================================================
+         MAIN STUDIO WORKBENCH
+         ========================================================================== -->
+    <main class="studio-layout">
+
+        <!-- ======================================================================
+             LEFT COLUMN: SYNTHESIS STUDIO CONTROL DECK
+             ====================================================================== -->
+        <div class="studio-deck-col">
+
+            <!-- Card 1: Script Workspace -->
+            <section class="studio-card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 20h9"></path>
+                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                        </svg>
+                        <span>Script & Speech Workspace</span>
+                    </h2>
+                    <span class="badge-counter" id="charBadge">0 Chars</span>
+                </div>
+
+                <!-- Presets Quick Chips -->
+                <div class="preset-chips-row">
+                    <button class="preset-chip" data-sample="Welcome to Kokoro-TTS Server. This is an ultra-fast neural speech synthesis model running locally on Apple Silicon and CUDA with zero cloud latency.">Welcome Sample</button>
+                    <button class="preset-chip" data-sample="Artificial intelligence has revolutionized neural voice synthesis, enabling expressive cadence, natural pauses, and precise phoneme articulation.">Voice Narration</button>
+                    <button class="preset-chip" data-sample="The quick brown fox jumps over the lazy dog. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10!">Articulation Test</button>
+                </div>
+
+                <div class="textarea-wrapper">
+                    <label class="control-label" for="text" style="margin-bottom: 0.4rem;">
+                        <span>Speech Script</span>
+                    </label>
+                    <textarea class="script-textarea" id="text" placeholder="Type or paste your script here for speech synthesis..." aria-label="Speech Script"></textarea>
+                </div>
+
+                <div class="text-stats-bar">
+                    <div>Estimated Duration: <strong id="estTime" style="color: var(--text-primary);">0.0s</strong></div>
+                    <div>Words: <strong id="wordCount" style="color: var(--text-primary);">0</strong> | Tokens: <strong id="tokenCount" style="color: var(--text-primary);">0</strong></div>
+                </div>
+
+                <!-- Modulation Deck (Voice & Speed) -->
+                <div class="controls-deck">
+                    <div class="control-block">
+                        <label class="control-label" for="voice">
+                            <span>Voice Profile</span>
+                            <span id="voiceGenderBadge" style="font-size: 0.65rem; color: var(--accent);">Default</span>
+                        </label>
+                        <select class="custom-select" id="voice" aria-label="Voice Profile">
+                            <option value="" disabled selected>Loading studio voice library...</option>
+                        </select>
+                    </div>
+
+                    <div class="control-block">
+                        <label class="control-label" for="speed">
+                            <span>Speed Modulator</span>
+                            <span id="speedValue" style="color: var(--accent);">1.0x</span>
+                        </label>
+                        <div class="speed-slider-wrap">
+                            <input type="range" class="range-slider" id="speed" min="0.5" max="2.0" step="0.05" value="1.0" aria-label="Speed Modulator">
+                            <div class="speed-multipliers">
+                                <button class="multiplier-btn" data-val="0.75">0.75x</button>
+                                <button class="multiplier-btn active" data-val="1.0">1.0x</button>
+                                <button class="multiplier-btn" data-val="1.25">1.25x</button>
+                                <button class="multiplier-btn" data-val="1.5">1.5x</button>
+                                <button class="multiplier-btn" data-val="2.0">2.0x</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CTA Action Button -->
+                <button class="btn-synthesize" id="generateBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                    <span>Synthesize Speech</span>
+                    <span style="font-size: 0.75rem; opacity: 0.8; font-weight: 500;">[⌘+Enter]</span>
+                </button>
+
+                <!-- Live WebSocket Telemetry HUD -->
+                <div class="telemetry-hud" id="progressContainer">
+                    <div class="hud-header">
+                        <div class="hud-status-badge">
+                            <div class="status-dot" style="background: var(--accent); box-shadow: 0 0 8px var(--accent);"></div>
+                            <span id="statusText">Allocating Worker...</span>
+                        </div>
+                        <span id="percentageText" style="color: var(--accent);">0%</span>
+                    </div>
+
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progressBar"></div>
+                    </div>
+
+                    <!-- Dynamic Waveform spectrum bars -->
+                    <div class="waveform-hud">
+                        <div class="waveform-bar"></div>
+                        <div class="waveform-bar"></div>
+                        <div class="waveform-bar"></div>
+                        <div class="waveform-bar"></div>
+                        <div class="waveform-bar"></div>
+                        <div class="waveform-bar"></div>
+                        <div class="waveform-bar"></div>
+                        <div class="waveform-bar"></div>
+                        <div class="waveform-bar"></div>
+                        <div class="waveform-bar"></div>
+                        <div class="waveform-bar"></div>
+                        <div class="waveform-bar"></div>
+                    </div>
+                </div>
+
+                <!-- Master Output & Inspector Deck -->
+                <div class="master-audio-box" id="resultContainer">
+                    <div class="card-header" style="padding-top: 0;">
+                        <h3 class="card-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polygon points="10 8 16 12 10 16 10 8"></polygon>
+                            </svg>
+                            <span>Master Audio Track</span>
+                        </h3>
+                        <span class="badge-counter" style="background: var(--color-success); color: #000;">PROCESSED</span>
+                    </div>
+
+                    <div class="audio-player-controls">
+                        <audio id="audioPlayer" controls></audio>
+                        <div class="audio-action-row">
+                            <a id="downloadAudioBtn" class="btn-action-download" download="kokoro_speech.mp3" href="#">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                </svg>
+                                <span>Download Audio</span>
+                            </a>
+                            <button id="copyScriptBtn" class="btn-action-download" style="flex: 0.8;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                                <span>Copy Text</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Inspector Tabs (Phonemes vs JSON) -->
+                    <div class="inspector-box">
+                        <div class="inspector-tabs">
+                            <button class="tab-btn active" id="tabTimelineBtn">Phoneme Alignment</button>
+                            <button class="tab-btn" id="tabJsonBtn">Raw Metadata JSON</button>
+                        </div>
+                        <div class="timeline-viewer" id="timelineViewer">
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">Alignment data will display here...</span>
+                        </div>
+                        <pre class="raw-json-viewer" id="metadataViewer"></pre>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+
+        <!-- ======================================================================
+             RIGHT COLUMN: PRODUCTION JOBS QUEUE
+             ====================================================================== -->
+        <div class="studio-queue-col">
+            <section class="studio-card" style="margin-bottom: 0;">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="8" y1="6" x2="21" y2="6"></line>
+                            <line x1="8" y1="12" x2="21" y2="12"></line>
+                            <line x1="8" y1="18" x2="21" y2="18"></line>
+                            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                        </svg>
+                        <span>Production Queue</span>
+                    </h2>
+
+                    <div class="queue-header-tools">
+                        <div class="filter-pills" id="queueFilters">
+                            <button class="filter-btn active" data-filter="all">All</button>
+                            <button class="filter-btn" data-filter="completed">Done</button>
+                            <button class="filter-btn" data-filter="processing">Active</button>
+                        </div>
+
+                        <button class="btn-refresh-queue" id="refreshBtn" title="Refresh Queue">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="23 4 23 10 17 10"></polyline>
+                                <polyline points="1 20 1 14 7 14"></polyline>
+                                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="jobs-stack" id="jobsGrid">
+                    <div class="empty-state">
+                        Loading job history...
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- ==========================================================================
+         FRONTEND LOGIC & WEBSOCKET ENGINE
+         ========================================================================== -->
+    <script type="module">
+        const API_URL = window.location.origin;
+        const WS_URL = window.location.origin.replace(/^http/, 'ws');
+
+        // DOM Element bindings
+        const voiceSelect = document.getElementById('voice');
+        const voiceGenderBadge = document.getElementById('voiceGenderBadge');
+        const speedInput = document.getElementById('speed');
+        const speedValue = document.getElementById('speedValue');
+        const textInput = document.getElementById('text');
+        const charBadge = document.getElementById('charBadge');
+        const estTime = document.getElementById('estTime');
+        const wordCount = document.getElementById('wordCount');
+        const tokenCount = document.getElementById('tokenCount');
+        const generateBtn = document.getElementById('generateBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const statusText = document.getElementById('statusText');
+        const percentageText = document.getElementById('percentageText');
+        const resultContainer = document.getElementById('resultContainer');
+        const audioPlayer = document.getElementById('audioPlayer');
+        const downloadAudioBtn = document.getElementById('downloadAudioBtn');
+        const copyScriptBtn = document.getElementById('copyScriptBtn');
+        const metadataViewer = document.getElementById('metadataViewer');
+        const timelineViewer = document.getElementById('timelineViewer');
+        const tabTimelineBtn = document.getElementById('tabTimelineBtn');
+        const tabJsonBtn = document.getElementById('tabJsonBtn');
+        const jobsGrid = document.getElementById('jobsGrid');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const themeSelector = document.getElementById('themeSelector');
+        const queueFilters = document.getElementById('queueFilters');
+
+        window.voiceNames = {};
+        let activeFilter = 'all';
+
+        // --------------------------------------------------------------------------
+        // Theme Switcher Engine (Light, Dark, Terminal, Minimal)
+        // --------------------------------------------------------------------------
+        const savedTheme = localStorage.getItem('kokoro_theme') || 'dark';
+        setTheme(savedTheme);
+
+        themeSelector.addEventListener('click', (e) => {
+            const btn = e.target.closest('.theme-btn');
+            if (!btn) return;
+            const theme = btn.dataset.themeVal;
+            setTheme(theme);
+        });
+
+        function setTheme(theme) {
+            document.documentElement.dataset.theme = theme;
+            localStorage.setItem('kokoro_theme', theme);
+            themeSelector.querySelectorAll('.theme-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.themeVal === theme);
+            });
+        }
+
+        // --------------------------------------------------------------------------
+        // Text Statistics & Estimation
+        // --------------------------------------------------------------------------
+        textInput.addEventListener('input', updateTextStats);
+
+        function updateTextStats() {
+            const text = textInput.value;
+            const len = text.length;
+            const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+            const tokens = Math.round(len / 4);
+            const seconds = words ? (words / 2.5).toFixed(1) : '0.0';
+
+            charBadge.textContent = `${len} Chars`;
+            wordCount.textContent = words;
+            tokenCount.textContent = tokens;
+            estTime.textContent = `${seconds}s`;
+        }
+
+        // Preset Chips
+        document.querySelectorAll('.preset-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                textInput.value = chip.dataset.sample;
+                updateTextStats();
+                textInput.focus();
+            });
+        });
+
+        // Copy text button
+        copyScriptBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(textInput.value);
+            const original = copyScriptBtn.innerHTML;
+            copyScriptBtn.textContent = 'Copied!';
+            setTimeout(() => copyScriptBtn.innerHTML = original, 1500);
+        });
+
+        // Speed Modulation Slider & Multipliers
+        speedInput.addEventListener('input', (e) => {
+            const val = Number.parseFloat(e.target.value).toFixed(2);
+            speedValue.textContent = `${val}x`;
+            syncMultiplierButtons(val);
+        });
+
+        document.querySelectorAll('.multiplier-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const val = btn.dataset.val;
+                speedInput.value = val;
+                speedValue.textContent = `${Number.parseFloat(val).toFixed(2)}x`;
+                syncMultiplierButtons(val);
+            });
+        });
+
+        function syncMultiplierButtons(val) {
+            document.querySelectorAll('.multiplier-btn').forEach(b => {
+                b.classList.toggle('active', Math.abs(Number.parseFloat(b.dataset.val) - Number.parseFloat(val)) < 0.01);
+            });
+        }
+
+        // Keyboard Shortcut: Cmd/Ctrl + Enter to synthesize
+        window.addEventListener('keydown', (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                e.preventDefault();
+                generateBtn.click();
+            }
+        });
+
+        // Inspector Tabs
+        tabTimelineBtn.addEventListener('click', () => {
+            tabTimelineBtn.classList.add('active');
+            tabJsonBtn.classList.remove('active');
+            timelineViewer.style.display = 'flex';
+            metadataViewer.style.display = 'none';
+        });
+
+        tabJsonBtn.addEventListener('click', () => {
+            tabJsonBtn.classList.add('active');
+            tabTimelineBtn.classList.remove('active');
+            timelineViewer.style.display = 'none';
+            metadataViewer.style.display = 'block';
+        });
+
+        // --------------------------------------------------------------------------
+        // Voice Discovery Library
+        // --------------------------------------------------------------------------
+        async function loadVoices() {
+            try {
+                const res = await fetch(`${API_URL}/voices`);
+                const data = await res.json();
+
+                voiceSelect.innerHTML = '';
+                for (const [lang, genders] of Object.entries(data)) {
+                    const optgroup = document.createElement('optgroup');
+                    optgroup.label = `Language: ${lang.toUpperCase()}`;
+
+                    for (const [gender, voices] of Object.entries(genders)) {
+                        for (const [name, code] of Object.entries(voices)) {
+                            const option = document.createElement('option');
+                            option.value = code;
+                            option.textContent = `${name} (${gender})`;
+                            if (code === 'af_heart') option.selected = true;
+                            optgroup.appendChild(option);
+
+                            window.voiceNames[code] = `${lang} - ${name} (${gender})`;
+                        }
+                    }
+                    voiceSelect.appendChild(optgroup);
+                }
+                updateVoiceBadge();
+            } catch (err) {
+                console.error("Failed to load voices", err);
+                voiceSelect.innerHTML = '<option value="af_heart">Default (Heart)</option>';
+            }
+        }
+
+        voiceSelect.addEventListener('change', updateVoiceBadge);
+
+        function updateVoiceBadge() {
+            const selectedOpt = voiceSelect.options[voiceSelect.selectedIndex];
+            if (selectedOpt) {
+                voiceGenderBadge.textContent = selectedOpt.textContent;
+            }
+        }
+
+        // --------------------------------------------------------------------------
+        // Speech Synthesis & WebSocket Telemetry
+        // --------------------------------------------------------------------------
+        generateBtn.addEventListener('click', async () => {
+            const text = textInput.value.trim();
+            if (!text) {
+                textInput.focus();
+                return alert("Please enter some text in the script workspace.");
+            }
+
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = `
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="animation: spin 1s linear infinite;">
+                    <line x1="12" y1="2" x2="12" y2="6"></line>
+                    <line x1="12" y1="18" x2="12" y2="22"></line>
+                    <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                    <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                    <line x1="2" y1="12" x2="6" y2="12"></line>
+                    <line x1="18" y1="12" x2="22" y2="12"></line>
+                    <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+                    <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+                </svg>
+                <span>Synthesizing...</span>
+            `;
+
+            resultContainer.style.display = 'none';
+            progressContainer.style.display = 'block';
+            progressBar.style.width = '0%';
+            statusText.textContent = 'Submitting task to cluster...';
+            percentageText.textContent = '0%';
+
+            try {
+                const req = await fetch(`${API_URL}/job`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        text,
+                        voice: voiceSelect.value,
+                        speed: Number.parseFloat(speedInput.value)
+                    })
+                });
+
+                if (!req.ok) throw new Error("Failed to submit job");
+                const { job_id } = await req.json();
+
+                const ws = new WebSocket(`${WS_URL}/ws/status/${job_id}`);
+
+                ws.onmessage = (event) => {
+                    const data = JSON.parse(event.data);
+
+                    if (data.status === 'processing') {
+                        statusText.textContent = 'Synthesizing Neural Speech...';
+                        if (data.total) window.currentTotal = data.total;
+                        if (window.currentTotal) {
+                            const progress = data.progress || 0;
+                            const percent = Math.min(100, Math.round((progress / window.currentTotal) * 100));
+                            progressBar.style.width = `${percent}%`;
+                            percentageText.textContent = `${percent}%`;
+                        }
+                    } else if (data.status === 'completed') {
+                        progressBar.style.width = `100%`;
+                        percentageText.textContent = `100%`;
+                        statusText.textContent = 'Audio Generated Successfully!';
+                        ws.close();
+                        showResults(job_id);
+                        fetchJobs();
+                    } else if (data.status === 'error') {
+                        statusText.textContent = `Cluster Error: ${data.error}`;
+                        statusText.style.color = 'var(--color-error)';
+                        progressBar.style.background = 'var(--color-error)';
+                        ws.close();
+                        resetButton();
+                        fetchJobs();
+                    }
+                };
+
+                ws.onerror = () => {
+                    statusText.textContent = 'WebSocket disconnected.';
+                    resetButton();
+                };
+
+                setTimeout(fetchJobs, 600);
+
+            } catch (err) {
+                console.error(err);
+                statusText.textContent = 'Failed to submit speech task.';
+                resetButton();
+            }
+        });
+
+        async function showResults(job_id) {
+            progressContainer.style.display = 'none';
+            resultContainer.style.display = 'block';
+            resetButton();
+
+            try {
+                const res = await fetch(`${API_URL}/job/${job_id}`);
+                const data = await res.json();
+
+                const audioUrl = data.audio_url || `${API_URL}/jobs/${job_id}/audio.mp3`;
+                audioPlayer.src = audioUrl;
+                downloadAudioBtn.href = audioUrl;
+                try { await audioPlayer.play(); } catch (e) {}
+
+                const metaUrl = data.metadata_url || `${API_URL}/jobs/${job_id}/metadata.json`;
+                const metaRes = await fetch(metaUrl);
+                const meta = await metaRes.json();
+
+                metadataViewer.textContent = JSON.stringify(meta, null, 2);
+
+                // Render Phonemes / Timeline
+                renderTimeline(meta);
+
+            } catch (err) {
+                console.error("Failed to load results metadata:", err);
+                metadataViewer.textContent = "Metadata alignment not available.";
+            }
+        }
+
+        function renderTimeline(meta) {
+            timelineViewer.innerHTML = '';
+            if (Array.isArray(meta) && meta.length > 0) {
+                meta.forEach(item => {
+                    const chip = document.createElement('div');
+                    chip.className = 'phoneme-token';
+                    chip.innerHTML = `
+                        <span class="symbol">${item.phoneme || item.token || item.word || '•'}</span>
+                        <span class="time">${item.start ? item.start.toFixed(2) + 's' : ''}</span>
+                    `;
+                    timelineViewer.appendChild(chip);
+                });
+            } else if (typeof meta === 'object' && meta !== null) {
+                timelineViewer.innerHTML = `<span style="font-size: 0.8rem; color: var(--text-secondary);">Synthesis Metadata loaded (${Object.keys(meta).length} keys).</span>`;
+            } else {
+                timelineViewer.innerHTML = `<span style="font-size: 0.8rem; color: var(--text-muted);">No alignment segments recorded.</span>`;
+            }
+        }
+
+        function resetButton() {
+            generateBtn.disabled = false;
+            generateBtn.innerHTML = `
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+                <span>Synthesize Speech</span>
+                <span style="font-size: 0.75rem; opacity: 0.8; font-weight: 500;">[⌘+Enter]</span>
+            `;
+        }
+
+        // --------------------------------------------------------------------------
+        // Production Queue & Jobs Management
+        // --------------------------------------------------------------------------
+        queueFilters.addEventListener('click', (e) => {
+            const btn = e.target.closest('.filter-btn');
+            if (!btn) return;
+            queueFilters.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeFilter = btn.dataset.filter;
+            fetchJobs();
+        });
+
+        async function fetchJobs() {
+            try {
+                const endpoint = activeFilter === 'all' ? `${API_URL}/jobs` : `${API_URL}/jobs?status=${activeFilter}`;
+                const res = await fetch(endpoint);
+                const jobs = await res.json();
+
+                jobsGrid.innerHTML = '';
+
+                if (!jobs || jobs.length === 0) {
+                    jobsGrid.innerHTML = `
+                        <div class="empty-state">
+                            No production jobs found for '${activeFilter}'.
+                        </div>
+                    `;
+                    return;
+                }
+
+                jobs.forEach(job => {
+                    const card = document.createElement('div');
+                    card.className = 'job-item-card';
+
+                    const date = new Date(job.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    const text = job.text || 'No script text';
+                    const status = job.status;
+                    const voice = window.voiceNames[job.voice] || job.voice || 'Default Voice';
+
+                    let actionHtml = '';
+                    if (status === 'completed') {
+                        actionHtml = `
+                            <button class="btn-card-action play-btn" onclick="showResults('${job.job_id}')">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                <span>Play</span>
+                            </button>
+                            <button class="btn-card-action danger-btn" onclick="deleteJob('${job.job_id}')" title="Delete job">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                            </button>
+                        `;
+                    } else if (status === 'pending' || status === 'processing') {
+                        actionHtml = `
+                            <button class="btn-card-action danger-btn" onclick="deleteJob('${job.job_id}')">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                                <span>Cancel</span>
+                            </button>
+                        `;
+                    } else {
+                        actionHtml = `
+                            <button class="btn-card-action" onclick="restartJob('${job.job_id}')">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                                <span>Retry</span>
+                            </button>
+                            <button class="btn-card-action danger-btn" onclick="deleteJob('${job.job_id}')">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                            </button>
+                        `;
+                    }
+
+                    card.innerHTML = `
+                        <div class="job-item-top">
+                            <span class="job-status-tag status-tag-${status}">${status}</span>
+                            <span class="job-time">${date}</span>
+                        </div>
+                        <div class="job-excerpt" title="${text}">${text}</div>
+                        <div class="job-meta-row">
+                            <span>${voice}</span>
+                            <span>#${job.job_id.substring(0, 6)}</span>
+                        </div>
+                        <div class="job-card-actions">
+                            ${actionHtml}
+                        </div>
+                    `;
+
+                    jobsGrid.appendChild(card);
+                });
+            } catch (e) {
+                console.error("Failed to fetch jobs", e);
+            }
+        }
+
+        async function deleteJob(jobId) {
+            if (!confirm('Cancel/Delete this audio job from the cluster?')) return;
+            try {
+                await fetch(`${API_URL}/job/${jobId}`, { method: 'DELETE' });
+                fetchJobs();
+            } catch (e) {
+                console.error('Error deleting job:', e);
+                alert('Failed to delete job');
+            }
+        }
+
+        async function restartJob(jobId) {
+            try {
+                await fetch(`${API_URL}/job/${jobId}/restart`, { method: 'POST' });
+                fetchJobs();
+            } catch (e) {
+                console.error('Error restarting job:', e);
+                alert('Failed to restart job');
+            }
+        }
+
+        refreshBtn.addEventListener('click', fetchJobs);
+
+        // Global exports for inline HTML onclick handlers
+        window.showResults = showResults;
+        window.deleteJob = deleteJob;
+        window.restartJob = restartJob;
+
+        // Initialize Studio
+        await loadVoices();
+        await fetchJobs();
+        setInterval(fetchJobs, 4000);
+    </script>
+</body>
+
+</html>
